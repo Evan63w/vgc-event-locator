@@ -1,11 +1,34 @@
 import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { parseTournamentSearch, searchTournaments, SearchError } from './tournaments.js';
+
+const assets = {
+  '/': ['index.html', 'text/html; charset=utf-8'],
+  '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
+  '/tournaments.js': ['tournaments.js', 'text/javascript; charset=utf-8'],
+  '/styles.css': ['styles.css', 'text/css; charset=utf-8']
+};
 
 export async function handleRequest(req, res) {
   const url = new URL(req.url, 'http://localhost');
   if (url.pathname !== '/api/tournaments') {
-    res.writeHead(404).end('Not found');
+    const asset = assets[url.pathname];
+    if (!asset) {
+      res.writeHead(404).end('Not found');
+      return;
+    }
+    if (req.method !== 'GET') {
+      res.writeHead(405, { Allow: 'GET' }).end();
+      return;
+    }
+    try {
+      const body = await readFile(new URL(asset[0], import.meta.url));
+      res.writeHead(200, { 'Content-Type': asset[1], 'Cache-Control': 'no-store' }).end(body);
+    } catch (error) {
+      console.error('Could not serve page:', error);
+      res.writeHead(500).end('Could not load the page');
+    }
     return;
   }
   if (req.method !== 'GET') {

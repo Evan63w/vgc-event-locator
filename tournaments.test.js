@@ -57,7 +57,7 @@ test('rejects invalid input and malformed or failed upstream responses', async (
   await assert.rejects(searchTournaments(search, async () => new Response(JSON.stringify([{ ...record, date: null }]))), { status: 502 });
 });
 
-test('HTTP API returns validation errors and handles unknown routes', async t => {
+test('HTTP server serves the frontend and rejects invalid requests', async t => {
   const server = createServer(handleRequest);
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => new Promise(resolve => server.close(resolve)));
@@ -66,7 +66,19 @@ test('HTTP API returns validation errors and handles unknown routes', async t =>
   assert.equal(bad.status, 400);
   assert.match((await bad.json()).error, /latitude/);
   assert.equal((await fetch(`${base}/api/tournaments`, { method: 'POST' })).status, 405);
-  assert.equal((await fetch(base)).status, 404);
+  const page = await fetch(base);
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get('content-type'), /text\/html/);
+  const html = await page.text();
+  assert.match(html, /id="search-form"/);
+  assert.match(html, /src="\.\/app\.js" type="module"/);
+  assert.match(html, /href="\.\/styles\.css"/);
+  for (const [path, contentType] of [['app.js', 'text/javascript'], ['tournaments.js', 'text/javascript'], ['styles.css', 'text/css']]) {
+    const asset = await fetch(`${base}/${path}`);
+    assert.equal(asset.status, 200);
+    assert.match(asset.headers.get('content-type'), new RegExp(contentType));
+  }
+  assert.equal((await fetch(`${base}/package.json`)).status, 404);
 });
 
 test('HTTP API returns matching events and reports source failures', async t => {

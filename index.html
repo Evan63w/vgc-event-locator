@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122e36">
+  <title>VGC Event Locator</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" type="module"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">◉</span> EVENT LOCATOR</div>
+    <span class="topbar-note">PLAY! POKÉMON · LOCAL EVENTS</span>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow"><span class="live-dot"></span> FIND YOUR NEXT TOURNAMENT</p>
+      <h1>Good games start <em>here.</em></h1>
+      <p>Find nearby League Challenges and Cups, and spend less time searching and more time playing.</p>
+    </section>
+    <div class="layout">
+      <section class="panel filters" aria-labelledby="search-title">
+        <div class="panel-heading">
+          <div><p class="overline">YOUR SEARCH</p><h2 id="search-title">Find events</h2></div>
+          <span class="heading-icon" aria-hidden="true">⌁</span>
+        </div>
+        <form id="search-form">
+          <label for="game">Game</label>
+          <select id="game" name="game">
+            <option value="vgc">Pokémon VGC</option>
+            <option value="tcg">Pokémon TCG</option>
+            <option value="go">Pokémon GO</option>
+          </select>
+
+          <fieldset>
+            <legend>Event type</legend>
+            <div class="type-options">
+              <label class="check-option"><input type="checkbox" name="type" value="challenge" checked> Challenge</label>
+              <label class="check-option"><input type="checkbox" name="type" value="cup" checked> Cup</label>
+            </div>
+          </fieldset>
+
+          <div class="section-rule"></div>
+          <div class="field-heading">
+            <div><span class="field-title">Search location</span><p class="hint">Default: downtown Seattle</p></div>
+            <button type="button" class="location-button" id="use-location">Use my location</button>
+          </div>
+          <p id="location-message" class="field-message" role="status"></p>
+          <div class="two-col">
+            <div><label for="latitude">Latitude</label><input id="latitude" name="latitude" type="number" step="any" min="-90" max="90" value="47.6062" required></div>
+            <div><label for="longitude">Longitude</label><input id="longitude" name="longitude" type="number" step="any" min="-180" max="180" value="-122.3321" required></div>
+          </div>
+          <p class="hint coordinates-hint">Enter coordinates or use your device's location. Country must match the events you want to search.</p>
+          <div class="two-col">
+            <div><label for="radius">Radius <span class="label-muted">(miles)</span></label><input id="radius" name="radius" type="number" step="any" min="0" max="1000" value="25" required></div>
+            <div><label for="country">Country code</label><input id="country" name="country" value="US" maxlength="2" minlength="2" pattern="[A-Za-z]{2}" required></div>
+          </div>
+          <div class="section-rule"></div>
+          <div class="two-col">
+            <div><label for="from">From</label><input id="from" name="from" type="date" required></div>
+            <div><label for="to">Through</label><input id="to" name="to" type="date" required></div>
+          </div>
+          <button class="search-button" type="submit">Search events <span aria-hidden="true">↗</span></button>
+          <p class="form-note">Distances are measured in a straight line.</p>
+        </form>
+      </section>
+
+      <section class="results" aria-labelledby="results-title">
+        <div class="results-header">
+          <div><p class="overline">THE LINEUP</p><h2 id="results-title">Upcoming events</h2></div>
+          <span class="results-count" id="results-count" hidden></span>
+        </div>
+        <p id="search-message" class="search-message" role="status" aria-live="polite"></p>
+        <div id="results-list" class="results-list">
+          <div class="empty-state"><span class="empty-icon" aria-hidden="true">⌖</span><h3>Your next event is out there.</h3><p>Set your filters and search to see what's happening nearby.</p></div>
+        </div>
+        <div class="source-note"><span aria-hidden="true">ⓘ</span><p>Events are provided by Pokedata and may be incomplete or out of date. Check the official event listing for details and cancellations before traveling.</p></div>
+      </section>
+    </div>
+  </main>
+  <footer>VGC EVENT LOCATOR <span>·</span> MADE FOR THE NEXT MATCH</footer>
+</body>
+</html>
